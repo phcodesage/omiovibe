@@ -1,61 +1,76 @@
-import ChatInterface from './components/ChatInterface';
+import { useEffect, useMemo, useState } from 'react';
+import Header from './components/Header';
+import Aside from './components/Aside';
+import Landing from './components/Landing';
+import Searching from './components/Searching';
+import ChatBar from './components/ChatBar';
+import Thread from './components/Thread';
+import Composer from './components/Composer';
+import EndedBar from './components/EndedBar';
+import InstallSheet from './components/InstallSheet';
+import UpdateToast from './components/UpdateToast';
+import type { OrbState } from './components/VibeOrbs';
 import { useSocket } from './hooks/useSocket';
-import { MessageCircle } from 'lucide-react';
+import { useChat } from './hooks/useChat';
+import { useOnline } from './hooks/useOnline';
+import { useInstallPrompt } from './hooks/useInstallPrompt';
+import { getServerUrl } from './lib/config';
 
-function App() {
-  const serverUrl = import.meta.env.VITE_SERVER_URL
-  const { socket, isConnected } = useSocket(serverUrl);
+export default function App() {
+  const serverUrl = useMemo(getServerUrl, []);
+  const { socket, link, isConnected } = useSocket(serverUrl);
+  const online = useOnline();
+  const chat = useChat(socket, isConnected);
+  const { canInstall, install } = useInstallPrompt();
+  const [showIosSheet, setShowIosSheet] = useState(false);
+
+  // The home-screen shortcut opens /?start=1 to jump straight into a search.
+  const [autoStart, setAutoStart] = useState(() => new URLSearchParams(window.location.search).has('start'));
+  useEffect(() => {
+    if (autoStart && isConnected) {
+      chat.start();
+      setAutoStart(false);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [autoStart, isConnected, chat]);
+
+  const orbState: OrbState =
+    !online || (link === 'unreachable' && chat.status === 'idle')
+      ? 'offline'
+      : chat.status;
+
+  const onInstall = async () => {
+    if ((await install()) === 'ios') setShowIosSheet(true);
+  };
+
+  const inChat = chat.status === 'connected' || chat.status === 'ended';
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      {/* Header */}
-      <header className="bg-gray-800 border-b border-gray-700">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-2 rounded-lg">
-              <MessageCircle className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                Anonymous Chat
-              </h1>
-              <p className="text-sm text-gray-400">Connect with strangers worldwide</p>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="flex h-[100dvh] flex-col">
+      <Header state={orbState} canInstall={canInstall} onInstall={onInstall} />
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto h-[calc(100vh-80px)]">
-        <div className="h-full bg-gray-800 shadow-xl border border-gray-700">
-          {socket && (
-            <ChatInterface 
-              socket={socket} 
-              isConnected={isConnected}
-            />
+      <main className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 gap-4 md:grid-cols-[minmax(300px,360px)_1fr] md:px-6 md:pb-6">
+        <Aside state={orbState} />
+
+        <section className="flex min-h-0 flex-col overflow-hidden md:panel">
+          {chat.status === 'idle' && <Landing onStart={chat.start} link={link} online={online} />}
+          {chat.status === 'waiting' && <Searching onCancel={chat.cancel} />}
+          {inChat && (
+            <>
+              <ChatBar status={chat.status} strangerTyping={chat.strangerTyping} onNext={chat.next} onLeave={chat.leave} />
+              <Thread messages={chat.messages} strangerTyping={chat.strangerTyping} />
+              {chat.status === 'connected' ? (
+                <Composer onSend={chat.send} onTyping={chat.typing} />
+              ) : (
+                <EndedBar onNext={chat.start} onHome={chat.leave} canStart={isConnected && online} />
+              )}
+            </>
           )}
-          
-          {!socket && (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-center">
-                <div className="animate-spin w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full mx-auto mb-4"></div>
-                <p className="text-gray-400">Connecting to server...</p>
-              </div>
-            </div>
-          )}
-        </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-gray-800 border-t border-gray-700 mt-4">
-        <div className="max-w-6xl mx-auto px-4 py-3">
-          <p className="text-center text-xs text-gray-400">
-            Be respectful and follow community guidelines. Report inappropriate behavior.
-          </p>
-        </div>
-      </footer>
+      {showIosSheet && <InstallSheet onClose={() => setShowIosSheet(false)} />}
+      <UpdateToast />
     </div>
   );
 }
-
-export default App;
