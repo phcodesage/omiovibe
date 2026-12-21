@@ -7,6 +7,8 @@ import { v4 as uuidv4 } from 'uuid';
 
 const PORT = Number(process.env.PORT) || 3001;
 const MAX_MESSAGE_LENGTH = 1000;
+// The one-tap reactions the app offers. Anything else is ignored.
+const REACTIONS = new Set(['❤️', '😂', '😮', '😢', '🔥', '👍']);
 
 // CLIENT_ORIGIN can be one origin or a comma-separated list (see .env.example).
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
@@ -41,6 +43,8 @@ class ChatRoom {
   constructor(user1, user2) {
     this.id = uuidv4();
     this.users = [user1, user2];
+    // Only message ids are kept (so reactions can be checked), never the text.
+    this.messageIds = new Set();
     this.createdAt = new Date();
   }
 
@@ -52,6 +56,7 @@ class ChatRoom {
       message,
       timestamp: new Date()
     };
+    this.messageIds.add(msg.id);
     return msg;
   }
 
@@ -148,6 +153,17 @@ io.on('connection', (socket) => {
       senderId: userId,
       timestamp: message.timestamp
     });
+  });
+
+  // Emoji reactions: one per person per message; null removes yours
+  socket.on('react', (data) => {
+    const chatRoom = activeChats.get(socket.id);
+    if (!chatRoom) return;
+    const messageId = typeof data?.messageId === 'string' ? data.messageId : '';
+    const emoji = data?.emoji === null ? null : typeof data?.emoji === 'string' && REACTIONS.has(data.emoji) ? data.emoji : undefined;
+    if (!chatRoom.messageIds.has(messageId) || emoji === undefined) return;
+
+    io.to(chatRoom.id).emit('reaction', { messageId, userId: socket.id, emoji });
   });
 
   // Handle typing indicators

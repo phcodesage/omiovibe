@@ -58,7 +58,7 @@ export default function App() {
           {inChat && (
             <>
               <ChatBar status={chat.status} strangerTyping={chat.strangerTyping} onNext={chat.next} onLeave={chat.leave} />
-              <Thread messages={chat.messages} strangerTyping={chat.strangerTyping} />
+              <Thread messages={chat.messages} strangerTyping={chat.strangerTyping} canReact={chat.status === 'connected'} onReact={chat.react} />
               {chat.status === 'connected' ? (
                 <Composer onSend={chat.send} onTyping={chat.typing} />
               ) : (

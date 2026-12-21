@@ -35,6 +35,16 @@ export default function Aside({ state }: { state: OrbState }) {
           </dd>
         </div>
         <div className="flex items-center justify-between">
+          <dt>React with a heart</dt>
+          <dd className="text-xs text-cream">double-click a message</dd>
+        </div>
+        <div className="flex items-center justify-between">
+          <dt>Emoji shortcut</dt>
+          <dd>
+            <kbd className="kbd">:fire:</kbd>
+          </dd>
+        </div>
+        <div className="flex items-center justify-between">
           <dt>Next stranger</dt>
           <dd className="flex gap-1">
             <kbd className="kbd">Esc</kbd>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { MAX_MESSAGE_LENGTH } from '../lib/config';
+import { replaceShortcodes } from '../lib/emoji';
 
 export type ChatStatus = 'idle' | 'waiting' | 'connected' | 'ended';
 export type Sender = 'you' | 'stranger' | 'system';
@@ -11,6 +12,8 @@ export interface Message {
   sender: Sender;
   timestamp: Date;
   tone?: 'info' | 'warn';
+  /** Emoji reactions, one each at most. */
+  reactions?: { you?: string; stranger?: string };
 }
 
 let localId = 0;
@@ -56,6 +59,18 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
       ]);
     };
     const onTyping = (isTyping: boolean) => setStrangerTyping(Boolean(isTyping));
+    const onReaction = (data: { messageId: string; userId: string; emoji: string | null }) => {
+      const who = data.userId === socket.id ? 'you' : 'stranger';
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (m.id !== data.messageId) return m;
+          const reactions = { ...m.reactions };
+          if (data.emoji) reactions[who] = data.emoji;
+          else delete reactions[who];
+          return { ...m, reactions };
+        }),
+      );
+    };
     const onLeft = () => {
       setStatus('ended');
       setStrangerTyping(false);
@@ -77,6 +92,7 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
     socket.on('chat-found', onFound);
     socket.on('new-message', onMessage);
     socket.on('stranger-typing', onTyping);
+    socket.on('reaction', onReaction);
     socket.on('stranger-disconnected', onLeft);
     socket.on('error', onError);
     socket.on('disconnect', onDrop);
@@ -86,6 +102,7 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
       socket.off('chat-found', onFound);
       socket.off('new-message', onMessage);
       socket.off('stranger-typing', onTyping);
+      socket.off('reaction', onReaction);
       socket.off('stranger-disconnected', onLeft);
       socket.off('error', onError);
       socket.off('disconnect', onDrop);
@@ -131,7 +148,7 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
 
   const send = useCallback(
     (text: string) => {
-      const clean = text.trim().slice(0, MAX_MESSAGE_LENGTH);
+      const clean = replaceShortcodes(text.trim()).slice(0, MAX_MESSAGE_LENGTH);
       if (!clean || !socket || status !== 'connected') return false;
       socket.emit('send-message', { message: clean });
       stopTyping();
@@ -150,5 +167,15 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
     typingTimer.current = setTimeout(stopTyping, 1200);
   }, [socket, status, stopTyping]);
 
-  return { status, messages, strangerTyping, start, cancel, leave, next, send, typing };
+  /** Tap the same emoji again to take your reaction back. */
+  const react = useCallback(
+    (messageId: string, emoji: string) => {
+      if (!socket || status !== 'connected') return;
+      const current = messages.find((m) => m.id === messageId)?.reactions?.you;
+      socket.emit('react', { messageId, emoji: current === emoji ? null : emoji });
+    },
+    [socket, status, messages],
+  );
+
+  return { status, messages, strangerTyping, start, cancel, leave, next, send, typing, react };
 }
