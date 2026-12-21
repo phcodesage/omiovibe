@@ -5,17 +5,31 @@ import { Server } from 'socket.io';
 import cors from 'cors';
 import { v4 as uuidv4 } from 'uuid';
 
+const PORT = Number(process.env.PORT) || 3001;
+const MAX_MESSAGE_LENGTH = 1000;
+
+// CLIENT_ORIGIN can be one origin or a comma-separated list (see .env.example).
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+const corsOrigin = allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins;
+
 const app = express();
 const server = createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    origin: corsOrigin,
     methods: ['GET', 'POST']
   }
 });
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
+app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
+
+app.get('/health', (_req, res) => {
+  res.json({ ok: true });
+});
 
 // Store waiting users and active chats
 const waitingUsers = new Set();
@@ -27,10 +41,10 @@ class ChatRoom {
   constructor(user1, user2) {
     this.id = uuidv4();
     this.users = [user1, user2];
-    this.messages = [];
     this.createdAt = new Date();
   }
 
+  // Messages are relayed, never stored.
   addMessage(userId, message) {
     const msg = {
       id: uuidv4(),
@@ -38,7 +52,6 @@ class ChatRoom {
       message,
       timestamp: new Date()
     };
-    this.messages.push(msg);
     return msg;
   }
 
@@ -65,7 +78,7 @@ io.on('connection', (socket) => {
   userSockets.set(socket.id, socket);
 
   // User wants to find a chat
-  socket.on('find-chat', (userData) => {
+  socket.on('find-chat', () => {
     const userId = socket.id;
     
     // Check if user is already in a chat
@@ -123,7 +136,10 @@ io.on('connection', (socket) => {
       return;
     }
 
-    const message = chatRoom.addMessage(userId, data.message);
+    const text = typeof data?.message === 'string' ? data.message.trim().slice(0, MAX_MESSAGE_LENGTH) : '';
+    if (!text) return;
+
+    const message = chatRoom.addMessage(userId, text);
     
     // Send message to both users in the chat
     io.to(chatRoom.id).emit('new-message', {
@@ -144,14 +160,21 @@ io.on('connection', (socket) => {
       const otherSocket = userSockets.get(otherUser);
       
       if (otherSocket) {
-        otherSocket.emit('stranger-typing', isTyping);
+        otherSocket.emit('stranger-typing', Boolean(isTyping));
       }
     }
+  });
+
+  // Stop looking for a match (the user pressed Cancel while waiting)
+  socket.on('cancel-search', () => {
+    waitingUsers.delete(socket.id);
   });
 
   // Handle chat disconnect
   socket.on('disconnect-chat', () => {
     const userId = socket.id;
+    // Leaving also takes you out of the queue, so you can't be matched after you left.
+    waitingUsers.delete(userId);
     const chatRoom = activeChats.get(userId);
 
     if (chatRoom) {
@@ -202,7 +225,6 @@ io.on('connection', (socket) => {
   });
 });
 
-const PORT = process.env.PORT;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
