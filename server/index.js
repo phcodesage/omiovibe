@@ -38,6 +38,21 @@ const waitingUsers = new Set();
 const activeChats = new Map();
 const userSockets = new Map();
 
+// Every match gets two friendly, random nicknames (like "Sleepy Mango").
+const ADJECTIVES = ['Sleepy', 'Bubbly', 'Cozy', 'Sunny', 'Fuzzy', 'Breezy', 'Giggly', 'Mellow', 'Sparkly', 'Snuggly', 'Zippy', 'Dreamy', 'Chill', 'Peppy', 'Comfy', 'Jolly', 'Toasty', 'Wobbly', 'Bouncy', 'Starry'];
+const NOUNS = ['Mango', 'Peach', 'Dumpling', 'Mochi', 'Otter', 'Panda', 'Cloud', 'Waffle', 'Kiwi', 'Pebble', 'Muffin', 'Noodle', 'Bean', 'Koala', 'Pudding', 'Taco', 'Penguin', 'Bubble', 'Biscuit', 'Lychee'];
+const COLORS = ['#FF9E7A', '#FFD166', '#7BE0B4', '#8FC8FF', '#FFA8D2', '#B8A4FF'];
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+function nicknamePair() {
+  const a = { name: `${pick(ADJECTIVES)} ${pick(NOUNS)}`, color: pick(COLORS) };
+  let b;
+  do {
+    b = { name: `${pick(ADJECTIVES)} ${pick(NOUNS)}`, color: pick(COLORS) };
+  } while (b.name === a.name);
+  if (b.color === a.color) b.color = COLORS[(COLORS.indexOf(a.color) + 1) % COLORS.length];
+  return [a, b];
+}
+
 // Chat room class
 class ChatRoom {
   constructor(user1, user2) {
@@ -110,15 +125,18 @@ io.on('connection', (socket) => {
         userSocket.join(chatRoom.id);
         matchSocket.join(chatRoom.id);
 
-        // Notify both users
+        // Notify both users, each with their own nickname and the stranger's
+        const [userNick, matchNick] = nicknamePair();
         userSocket.emit('chat-found', {
           roomId: chatRoom.id,
-          stranger: 'Stranger'
+          you: userNick,
+          stranger: matchNick
         });
-        
+
         matchSocket.emit('chat-found', {
           roomId: chatRoom.id,
-          stranger: 'Stranger'
+          you: matchNick,
+          stranger: userNick
         });
 
         console.log(`Chat created: ${userId} and ${match} in room ${chatRoom.id}`);

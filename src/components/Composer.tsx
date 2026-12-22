@@ -49,8 +49,8 @@ export default function Composer({ onSend, onTyping }: Props) {
   const left = MAX_MESSAGE_LENGTH - text.length;
 
   return (
-    <form onSubmit={submit} className="safe-bottom border-t border-white/[0.06] px-3 pt-3 md:px-6">
-      <div className="relative mx-auto flex max-w-2xl items-end gap-2">
+    <form onSubmit={submit} className="safe-bottom px-3 pt-2 md:px-4">
+      <div className="relative mx-auto flex max-w-3xl items-end gap-1.5 rounded-[1.9rem] bg-white p-1.5 shadow-float md:shadow-[0_0_0_1px_rgba(108,76,245,0.12)]">
         {picker && <EmojiPicker onPick={insert} onClose={closePicker} />}
         <div className="relative flex min-w-0 flex-1 items-end">
           <button
@@ -65,11 +65,11 @@ export default function Composer({ onSend, onTyping }: Props) {
             }}
             aria-label={picker ? 'Close emoji' : 'Add emoji'}
             aria-expanded={picker}
-            className={`absolute bottom-1 left-1 z-10 grid h-10 w-10 place-items-center rounded-full transition ${
-              picker ? 'bg-sun text-ink' : 'text-muted hover:bg-white/[0.06] hover:text-sun'
+            className={`absolute bottom-0 left-0 z-10 grid h-[46px] w-[46px] place-items-center rounded-full transition ${
+              picker ? 'bg-grape text-white' : 'bg-lilac text-grape hover:bg-lilac-2'
             }`}
           >
-            <Smile className="h-[22px] w-[22px]" />
+            <Smile className="h-[22px] w-[22px]" strokeWidth={2.4} />
           </button>
           <label className="sr-only" htmlFor="composer">
             Message
@@ -96,21 +96,21 @@ export default function Composer({ onSend, onTyping }: Props) {
                 submit();
               }
             }}
-            placeholder="Say something nice…"
-            className="max-h-32 min-h-[48px] w-full flex-1 resize-none rounded-[1.5rem] border border-white/10 bg-ink-3/80 py-3 pl-12 pr-5 text-base leading-snug text-cream placeholder:text-muted/70 focus:border-mint/50 focus:outline-none focus:ring-2 focus:ring-mint/20"
+            placeholder="say something sweet…"
+            className="max-h-32 min-h-[46px] w-full flex-1 resize-none bg-transparent py-[11px] pl-[56px] pr-3 text-base font-bold leading-snug text-ink placeholder:text-soft/80 focus:outline-none"
             style={{ fieldSizing: 'content' } as React.CSSProperties}
           />
         </div>
         <button
           type="submit"
           disabled={!text.trim()}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ember text-ink shadow-[0_8px_24px_-8px_rgba(255,111,78,0.8)] transition active:scale-95 disabled:bg-ink-4 disabled:text-muted disabled:shadow-none"
+          className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-grape text-white shadow-[inset_0_-3px_0_rgba(0,0,0,0.15)] transition hover:bg-grape-2 active:scale-95 disabled:bg-lilac disabled:text-soft disabled:shadow-none"
           aria-label="Send message"
         >
-          <ArrowUp className="h-5 w-5" strokeWidth={2.6} />
+          <ArrowUp className="h-5 w-5" strokeWidth={2.8} />
         </button>
       </div>
-      {left < 100 && <p className="mx-auto mt-1 max-w-2xl px-2 text-right text-[11px] text-muted">{left} left</p>}
+      {left < 100 && <p className="mx-auto mt-1 max-w-3xl px-3 text-right text-[11px] font-bold text-soft">{left} left</p>}
     </form>
   );
 }

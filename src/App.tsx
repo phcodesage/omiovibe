@@ -9,7 +9,7 @@ import Composer from './components/Composer';
 import EndedBar from './components/EndedBar';
 import InstallSheet from './components/InstallSheet';
 import UpdateToast from './components/UpdateToast';
-import type { OrbState } from './components/VibeOrbs';
+import Omi, { type Mood } from './components/Omi';
 import { useSocket } from './hooks/useSocket';
 import { useChat } from './hooks/useChat';
 import { useOnline } from './hooks/useOnline';
@@ -34,10 +34,7 @@ export default function App() {
     }
   }, [autoStart, isConnected, chat]);
 
-  const orbState: OrbState =
-    !online || (link === 'unreachable' && chat.status === 'idle')
-      ? 'offline'
-      : chat.status;
+  const mood: Mood = !online || (link === 'unreachable' && chat.status === 'idle') ? 'offline' : chat.status;
 
   const onInstall = async () => {
     if ((await install()) === 'ios') setShowIosSheet(true);
@@ -47,26 +44,46 @@ export default function App() {
 
   return (
     <div className="flex h-[100dvh] flex-col">
-      <Header state={orbState} canInstall={canInstall} onInstall={onInstall} />
+      <Header state={mood} canInstall={canInstall} onInstall={onInstall} />
 
-      <main className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 gap-4 md:grid-cols-[minmax(300px,360px)_1fr] md:px-6 md:pb-6">
-        <Aside state={orbState} />
-
-        <section className="flex min-h-0 flex-col overflow-hidden md:panel">
-          {chat.status === 'idle' && <Landing onStart={chat.start} link={link} online={online} />}
-          {chat.status === 'waiting' && <Searching onCancel={chat.cancel} />}
+      <main className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 gap-7 md:grid-cols-[1fr_300px] md:px-8 md:pb-8 md:pt-10">
+        <section className="relative flex min-h-0 flex-col md:card">
           {inChat && (
-            <>
-              <ChatBar status={chat.status} strangerTyping={chat.strangerTyping} onNext={chat.next} onLeave={chat.leave} />
-              <Thread messages={chat.messages} strangerTyping={chat.strangerTyping} canReact={chat.status === 'connected'} onReact={chat.react} />
-              {chat.status === 'connected' ? (
-                <Composer onSend={chat.send} onTyping={chat.typing} />
-              ) : (
-                <EndedBar onNext={chat.start} onHome={chat.leave} canStart={isConnected && online} />
-              )}
-            </>
+            <Omi
+              mood={chat.status === 'connected' ? 'connected' : 'ended'}
+              className="pointer-events-none absolute -top-[52px] right-14 hidden h-[84px] w-[84px] md:block"
+            />
           )}
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:rounded-[2rem]">
+            {chat.status === 'idle' && <Landing onStart={chat.start} link={link} online={online} />}
+            {chat.status === 'waiting' && <Searching onCancel={chat.cancel} />}
+            {inChat && (
+              <>
+                <ChatBar
+                  status={chat.status}
+                  stranger={chat.match.stranger}
+                  strangerTyping={chat.strangerTyping}
+                  onNext={chat.next}
+                  onLeave={chat.leave}
+                />
+                <Thread
+                  match={chat.match}
+                  messages={chat.messages}
+                  strangerTyping={chat.strangerTyping}
+                  canReact={chat.status === 'connected'}
+                  onReact={chat.react}
+                />
+                {chat.status === 'connected' ? (
+                  <Composer onSend={chat.send} onTyping={chat.typing} />
+                ) : (
+                  <EndedBar onNext={chat.start} onHome={chat.leave} canStart={isConnected && online} />
+                )}
+              </>
+            )}
+          </div>
         </section>
+
+        <Aside state={mood} />
       </main>
 
       {showIosSheet && <InstallSheet onClose={() => setShowIosSheet(false)} />}

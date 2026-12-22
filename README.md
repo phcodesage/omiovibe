@@ -1,15 +1,22 @@
 # omiovibe
 
-Talk to someone new. omiovibe pairs you with one random stranger for an anonymous text chat: no sign-up, no profiles, nothing stored.
+Meet someone new, the cozy way. omiovibe pairs you with one random stranger for an anonymous text chat: no sign-up, no profiles, nothing stored.
 
 ## The look
 
-omiovibe has its own visual identity:
+omiovibe's look is called **Omi**: soft, cozy and friendly.
 
-- **Mark:** two orbs, ember and mint, whose overlap glows cream. Two strangers, one spark.
-- **Motion:** the orbs rest apart when you're idle, circle each other while we search, meet when you're matched and drift apart when the chat ends.
-- **Palette:** ink `#110E19`, ember `#FF6F4E` (you), mint `#6FF0C9` (the stranger), sun `#FFC857` (searching), rose `#FF5C7A` (ended), cream `#F4EFE6` (text).
-- **Type:** Bricolage Grotesque for headings, DM Sans for text, both bundled so they work offline.
+- **Omi, the mascot:** a little grape-coloured blob who waves on the home screen, looks around while searching, bounces when you're matched, droops when the chat ends and naps when you're offline. Omi is also the app icon.
+- **Nicknames:** every match gets two random, friendly nicknames (like "Sleepy Mango"), each with its own colour blob, so the stranger feels like someone without anyone sharing a name.
+- **Palette:** lilac `#F1ECFF`, grape `#6C4CF5`, peach `#FF9E7A`, butter `#FFE27A`, mint `#7BE0B4`, ink `#2A2440`.
+- **Type:** Fredoka for headings, Nunito for text, both bundled so they work offline.
+
+## Emoji
+
+- Emoji drawer in the message box: recent, seven groups and search. Uses the device's own emoji, so it works offline.
+- Tap a message for six one-tap reactions, double-tap it for a ❤️. Tap the same reaction again to take it back.
+- Messages of one to three emoji show big, without a bubble.
+- Shortcodes like `:fire:` and `:100:` turn into emoji when you send.
 
 ## Install as an app (PWA)
 
@@ -17,7 +24,7 @@ omiovibe is an installable Progressive Web App with an offline app shell.
 
 - **Android / Chrome / Edge:** use the Install button in the header, or the browser menu.
 - **iPhone / iPad:** tap Install for a short guide (Share, then Add to Home Screen).
-- The home-screen icon has a "Find a vibe" shortcut that jumps straight into a search.
+- The home-screen icon has a "Find a buddy" shortcut that jumps straight into a search.
 
 The app opens offline, but matching and chatting need a connection to the server. PWA install and the service worker only work on `https://` or `localhost`.
 
@@ -50,4 +57,5 @@ npm run server    # chat server
 ## Keyboard
 
 - `Enter` send, `Shift+Enter` new line
-- `Esc` twice: skip to the next stranger
+- `Esc` twice: skip to the next buddy
+- Double-click a message: ❤️ reaction

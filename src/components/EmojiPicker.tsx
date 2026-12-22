@@ -55,27 +55,27 @@ export default function EmojiPicker({ onPick, onClose }: Props) {
   return (
     <div
       ref={box}
-      className="panel absolute bottom-full left-0 right-0 z-30 mb-2 flex h-[min(340px,48dvh)] flex-col overflow-hidden shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] animate-rise md:left-auto md:w-[372px]"
+      className="absolute bottom-full left-0 right-0 z-30 mb-3 flex h-[min(350px,50dvh)] flex-col overflow-hidden rounded-[1.9rem] bg-white shadow-float animate-rise md:right-auto md:w-[380px]"
       role="dialog"
       aria-label="Emoji"
     >
-      <div className="flex items-center gap-2 border-b border-white/[0.06] p-2.5">
-        <Search className="ml-1.5 h-4 w-4 shrink-0 text-muted" />
+      <div className="m-3 mb-2 flex items-center gap-2 rounded-full bg-lilac px-3.5 py-2.5">
+        <Search className="h-4 w-4 shrink-0 text-soft" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search emoji"
           aria-label="Search emoji"
-          className="min-w-0 flex-1 bg-transparent text-base text-cream placeholder:text-muted/70 focus:outline-none md:text-sm"
+          className="min-w-0 flex-1 bg-transparent text-base font-bold text-ink placeholder:text-soft focus:outline-none md:text-sm"
         />
       </div>
 
       <div className="scroll-thin flex-1 overflow-y-auto px-2 pb-2">
-        <p className="sticky top-0 z-10 bg-ink-2/95 px-1.5 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted backdrop-blur">
+        <p className="sticky top-0 z-10 bg-white/95 px-1.5 pb-1 pt-1.5 text-xs font-extrabold text-soft backdrop-blur">
           {title}
         </p>
         {items.length === 0 ? (
-          <p className="px-2 py-6 text-center text-sm text-muted">
+          <p className="px-2 py-6 text-center text-sm font-bold text-soft">
             {tab === 'recent' && !query ? 'Emoji you use show up here.' : 'No emoji match that. Try another word.'}
           </p>
         ) : (
@@ -85,7 +85,7 @@ export default function EmojiPicker({ onPick, onClose }: Props) {
                 key={e}
                 type="button"
                 onClick={() => pick(e)}
-                className="grid aspect-square place-items-center rounded-xl text-[26px] leading-none transition hover:bg-white/[0.08] active:scale-90 md:text-2xl"
+                className="grid aspect-square place-items-center rounded-2xl text-[26px] leading-none transition hover:bg-lilac active:scale-90 md:text-2xl"
                 aria-label={e}
               >
                 {e}
@@ -95,7 +95,7 @@ export default function EmojiPicker({ onPick, onClose }: Props) {
         )}
       </div>
 
-      <nav className="flex items-center justify-between gap-0.5 border-t border-white/[0.06] px-1.5 py-1.5" aria-label="Emoji groups">
+      <nav className="flex items-center justify-between gap-0.5 border-t border-lilac px-2 py-2" aria-label="Emoji groups">
         <Tab active={!query && tab === 'recent'} label="Recent" onClick={() => { setQuery(''); setTab('recent'); }}>
           <Clock className="h-[18px] w-[18px]" />
         </Tab>
@@ -116,10 +116,9 @@ function Tab({ active, label, onClick, children }: { active: boolean; label: str
       onClick={onClick}
       aria-label={label}
       aria-pressed={active}
-      className={`relative grid h-9 flex-1 place-items-center rounded-xl transition ${active ? 'bg-white/[0.08] text-cream' : 'text-muted hover:bg-white/[0.04] grayscale-[60%] hover:grayscale-0'}`}
+      className={`relative grid h-9 flex-1 place-items-center rounded-full transition ${active ? 'bg-grape text-white' : 'text-soft hover:bg-lilac grayscale-[50%] hover:grayscale-0'}`}
     >
       {children}
-      {active && <span className="absolute -bottom-1.5 h-[3px] w-4 rounded-full bg-gradient-to-r from-ember to-mint" />}
     </button>
   );
 }

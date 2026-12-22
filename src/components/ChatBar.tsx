@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { SkipForward, X } from 'lucide-react';
-import VibeOrbs from './VibeOrbs';
-import type { ChatStatus } from '../hooks/useChat';
+import { RotateCw, X } from 'lucide-react';
+import { StrangerBlob } from './Omi';
+import type { ChatStatus, Nick } from '../hooks/useChat';
 
 interface Props {
   status: ChatStatus;
+  stranger: Nick;
   strangerTyping: boolean;
   onNext: () => void;
   onLeave: () => void;
 }
 
-/** Top strip of a chat: who you're with, plus Next (tap twice) and Leave. */
-export default function ChatBar({ status, strangerTyping, onNext, onLeave }: Props) {
+/** Who you're chatting with, plus Next (tap twice) and Leave. */
+export default function ChatBar({ status, stranger, strangerTyping, onNext, onLeave }: Props) {
   const [armed, setArmed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const live = status === 'connected';
@@ -27,7 +28,7 @@ export default function ChatBar({ status, strangerTyping, onNext, onLeave }: Pro
     timer.current = setTimeout(() => setArmed(false), 2200);
   };
 
-  // Esc twice skips to the next stranger.
+  // Esc twice skips to the next buddy.
   const pressRef = useRef(pressNext);
   pressRef.current = pressNext;
   useEffect(() => {
@@ -40,31 +41,27 @@ export default function ChatBar({ status, strangerTyping, onNext, onLeave }: Pro
   useEffect(() => () => timer.current && clearTimeout(timer.current), []);
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-3 py-2.5 md:px-6">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <VibeOrbs state={live ? 'connected' : 'ended'} className="h-10 w-10 shrink-0" />
-        <div className="min-w-0 leading-tight">
-          <p className="font-display text-[15px] font-semibold tracking-tight">Stranger</p>
-          <p className={`truncate text-xs ${live ? 'text-mint' : 'text-rose'}`}>
-            {live ? (strangerTyping ? 'typing…' : 'here with you') : 'left the chat'}
-          </p>
-        </div>
+    <div className="mx-3 mt-1 flex items-center gap-2.5 rounded-[1.5rem] bg-white px-3 py-2.5 shadow-soft md:mx-4 md:mt-4 md:bg-lilac md:shadow-none">
+      <StrangerBlob color={stranger.color} away={!live} className="h-11 w-11 shrink-0" />
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate font-display text-[17px] font-semibold">{stranger.name}</p>
+        <p className={`truncate text-xs font-bold ${live ? 'text-[#3BAA79]' : 'text-rose'}`}>
+          {live ? (strangerTyping ? 'typing…' : 'here with you') : 'left the chat'}
+        </p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <button
-          onClick={pressNext}
-          className={`btn px-4 py-2 text-sm ${armed ? 'bg-sun text-ink' : 'border border-white/10 bg-white/[0.04] text-cream hover:bg-white/[0.08]'}`}
-          aria-label={armed ? 'Tap again to skip to the next stranger' : 'Next stranger'}
-        >
-          <SkipForward className="h-4 w-4" />
-          {armed ? 'Sure?' : 'Next'}
+      <button
+        onClick={pressNext}
+        className={`btn shrink-0 px-3.5 py-2 text-sm ${armed ? 'bg-butter text-ink' : 'bg-grape-soft text-grape hover:bg-lilac-2 md:bg-white'}`}
+        aria-label={armed ? 'Tap again to skip to the next buddy' : 'Next buddy'}
+      >
+        {armed ? 'Sure?' : 'Next'}
+        <RotateCw className="h-4 w-4" />
+      </button>
+      {live && (
+        <button onClick={onLeave} className="btn h-9 w-9 shrink-0 bg-[#FFECEF] p-0 text-rose hover:bg-[#FFDDE3]" aria-label="Leave chat">
+          <X className="h-4 w-4" strokeWidth={2.6} />
         </button>
-        {live && (
-          <button onClick={onLeave} className="btn-danger h-9 w-9 p-0" aria-label="Leave chat">
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
 }

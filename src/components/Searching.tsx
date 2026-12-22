@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import VibeOrbs from './VibeOrbs';
+import Omi from './Omi';
 
 const tips = [
-  'Tip: open with a question. "Best snack ever?" works better than "hi".',
-  "Tip: never share your name, number or socials. That's the whole point.",
-  'Tip: not your vibe? Hit Next. No hard feelings.',
-  'Tip: on a phone? Install omiovibe and it opens like an app.',
+  'Tip: open with a question. "Best snack ever?" beats "hi".',
+  "Tip: keep your name, number and socials to yourself. That's the cozy rule.",
+  'Tip: not your vibe? Tap Next. No hard feelings.',
+  'Tip: double-tap a message to send a ❤️.',
+  'Tip: install omiovibe and Omi lives on your home screen.',
 ];
 
 export default function Searching({ onCancel }: { onCancel: () => void }) {
@@ -17,12 +18,12 @@ export default function Searching({ onCancel }: { onCancel: () => void }) {
 
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center animate-fade">
-      <VibeOrbs state="waiting" className="mb-6 h-44 w-44 md:hidden" />
-      <h2 className="font-display text-3xl font-bold tracking-[-0.03em] md:text-4xl">Finding your vibe…</h2>
-      <p key={i} className="mt-3 min-h-[3rem] max-w-sm text-[15px] leading-relaxed text-muted animate-rise">
+      <Omi mood="waiting" className="mb-4 h-40 w-40 md:h-48 md:w-48" />
+      <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Omi is finding you a buddy…</h2>
+      <p key={i} className="mt-3 min-h-[3rem] max-w-sm text-[15px] leading-relaxed text-soft animate-rise">
         {tips[i]}
       </p>
-      <button onClick={onCancel} className="btn-ghost mt-6">
+      <button onClick={onCancel} className="btn-white mt-6">
         Cancel
       </button>
     </div>

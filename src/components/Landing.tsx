@@ -1,5 +1,4 @@
-import { ArrowRight, EyeOff, Heart, LogOut } from 'lucide-react';
-import VibeOrbs from './VibeOrbs';
+import Omi from './Omi';
 import type { Link } from '../hooks/useSocket';
 
 interface Props {
@@ -11,40 +10,48 @@ interface Props {
 export default function Landing({ onStart, link, online }: Props) {
   const ready = online && link === 'online';
   const hint = !online
-    ? "You're offline. omiovibe needs the internet to match you with someone."
+    ? "Omi's napping because you're offline. Matching needs the internet."
     : link === 'unreachable'
-      ? "Can't reach the omiovibe server right now. We'll keep trying."
+      ? "Omi can't reach the server right now. We'll keep trying."
       : link === 'connecting'
-        ? 'Warming up the connection…'
+        ? 'Omi is waking up…'
         : null;
 
   return (
-    <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center animate-fade">
-      <VibeOrbs state={ready ? 'idle' : 'offline'} className="mb-6 h-40 w-40 md:hidden" />
-      <p className="mb-3 font-display text-sm font-semibold uppercase tracking-[0.2em] text-mint/90">one stranger · zero names</p>
-      <h1 className="max-w-md font-display text-[2.6rem] font-extrabold leading-[0.95] tracking-[-0.045em] md:text-6xl">
-        Talk to someone <span className="text-ember">new</span>.
+    <div className="flex h-full flex-col items-center justify-center px-6 py-8 text-center animate-fade">
+      <div className="relative">
+        <div className="absolute -left-[78px] -top-3 rounded-[1.25rem] rounded-br-md bg-white px-3.5 py-2.5 text-left font-display text-[15px] font-semibold leading-tight shadow-soft md:-left-32 md:text-base">
+          {ready ? (
+            <>
+              psst… wanna
+              <br />
+              meet someone?
+            </>
+          ) : (
+            <>zzz…</>
+          )}
+        </div>
+        <Omi mood={ready ? 'idle' : 'offline'} className="ml-12 h-40 w-40 md:h-48 md:w-48" />
+      </div>
+
+      <h1 className="mt-4 font-display text-[2.4rem] font-bold leading-[1.02] tracking-tight md:text-[3.4rem]">
+        Meet someone new,
+        <br />
+        <span className="text-grape">the cozy way.</span>
       </h1>
-      <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted">
-        No profiles, no history, no pressure. Tap in, catch a vibe, and leave whenever you like.
+      <p className="mt-3 max-w-sm text-[15.5px] leading-relaxed text-soft">
+        No names, no profiles, nothing saved. Just you, a stranger and Omi keeping it friendly.
       </p>
 
-      <button onClick={onStart} disabled={!ready} className="btn-primary mt-8 px-7 py-4 text-base">
-        Find a vibe
-        <ArrowRight className="h-5 w-5" />
+      <button onClick={onStart} disabled={!ready} className="btn-primary mt-7 w-full max-w-xs py-4 text-[21px]">
+        Find a buddy <span aria-hidden="true">✨</span>
       </button>
-      {hint && <p className="mt-4 max-w-xs text-sm text-muted">{hint}</p>}
+      {hint && <p className="mt-3 max-w-xs text-sm text-soft">{hint}</p>}
 
-      <ul className="mt-10 flex flex-wrap justify-center gap-2">
-        <li className="chip">
-          <Heart className="h-3.5 w-3.5 text-ember" /> Be kind
-        </li>
-        <li className="chip">
-          <EyeOff className="h-3.5 w-3.5 text-mint" /> Keep it anonymous
-        </li>
-        <li className="chip">
-          <LogOut className="h-3.5 w-3.5 text-sun" /> Leave anytime
-        </li>
+      <ul className="mt-6 flex flex-wrap justify-center gap-2">
+        <li className="chip">💜 be kind</li>
+        <li className="chip">🙈 stay anon</li>
+        <li className="chip">👋 leave anytime</li>
       </ul>
     </div>
   );

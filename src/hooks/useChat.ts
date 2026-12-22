@@ -16,6 +16,16 @@ export interface Message {
   reactions?: { you?: string; stranger?: string };
 }
 
+export interface Nick {
+  name: string;
+  color: string;
+}
+export interface Match {
+  you: Nick;
+  stranger: Nick;
+}
+const FALLBACK: Match = { you: { name: 'You', color: '#6C4CF5' }, stranger: { name: 'Stranger', color: '#FF9E7A' } };
+
 let localId = 0;
 const nextLocalId = () => `local-${Date.now()}-${++localId}`;
 
@@ -23,6 +33,7 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
   const [status, setStatus] = useState<ChatStatus>('idle');
   const [messages, setMessages] = useState<Message[]>([]);
   const [strangerTyping, setStrangerTyping] = useState(false);
+  const [match, setMatch] = useState<Match>(FALLBACK);
   const typingTimer = useRef<ReturnType<typeof setTimeout>>();
   const amTyping = useRef(false);
   const statusRef = useRef(status);
@@ -39,11 +50,13 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
       setStatus('waiting');
       setMessages([]);
     };
-    const onFound = () => {
+    const onFound = (data: { you?: Nick; stranger?: Nick }) => {
+      const m: Match = { you: data?.you ?? FALLBACK.you, stranger: data?.stranger ?? FALLBACK.stranger };
+      setMatch(m);
       setStatus('connected');
       setStrangerTyping(false);
       setMessages([
-        { id: nextLocalId(), text: "You're vibing with a stranger. Say hi.", sender: 'system', timestamp: new Date() },
+        { id: nextLocalId(), text: `You matched with ${m.stranger.name}. Say hi!`, sender: 'system', timestamp: new Date() },
       ]);
     };
     const onMessage = (data: { id: string; message: string; senderId: string; timestamp: string | Date }) => {
@@ -74,7 +87,7 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
     const onLeft = () => {
       setStatus('ended');
       setStrangerTyping(false);
-      note('The stranger left the vibe.', 'warn');
+      note('They left the chat. No worries, there are more buddies out there.', 'warn');
     };
     const onError = (err: { message: string }) => note(err?.message || 'Something went wrong.', 'warn');
     const onDrop = () => {
@@ -177,5 +190,5 @@ export function useChat(socket: Socket | null, isConnected: boolean) {
     [socket, status, messages],
   );
 
-  return { status, messages, strangerTyping, start, cancel, leave, next, send, typing, react };
+  return { status, messages, strangerTyping, match, start, cancel, leave, next, send, typing, react };
 }
